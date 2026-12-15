@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Full Page Screenshot (Context Menu)",
-  "version": "2.1.0",
-  "description": "Right-click any page to capture a full-page screenshot by scrolling and stitching, saved straight into a folder you choose.",
-  "permissions": ["contextMenus", "activeTab", "scripting"],
+  "version": "2.2.0",
+  "description": "Right-click any page to capture a full-page screenshot by scrolling and stitching, saved straight into a folder you choose and copied to the clipboard.",
+  "permissions": ["contextMenus", "activeTab", "scripting", "clipboardWrite"],
   "action": {
     "default_title": "Capture full page screenshot"
   },

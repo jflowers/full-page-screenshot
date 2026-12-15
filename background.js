@@ -42,10 +42,16 @@ async function run(tab) {
   setBadge(tab.id, "…", "#666", "Capturing…");
   try {
     const blob = await captureFullPage(tab);
+    // Copy first, while the page still has focus (saving may open a tab).
+    const copyError = await copyToClipboard(tab.id, blob);
+    if (copyError) console.warn("Could not copy screenshot to clipboard:", copyError);
+    const copyNote = copyError ? ` (not copied to clipboard: ${copyError})` : "";
+
     if (await save(buildFilename(tab.url), blob)) {
-      setBadge(tab.id, "", "#666", "Capture full page screenshot");
+      if (copyError) setBadge(tab.id, "!", "#e65100", `Saved${copyNote}`);
+      else setBadge(tab.id, "", "#666", "Capture full page screenshot");
     } else {
-      setBadge(tab.id, "DIR", "#e65100", "Choose a folder to save screenshots in");
+      setBadge(tab.id, "DIR", "#e65100", `Choose a folder to save screenshots in${copyNote}`);
     }
   } catch (err) {
     console.error("Full page screenshot failed:", err);
@@ -196,6 +202,28 @@ function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+// The service worker has no clipboard, so the image is handed to a script in
+// the (focused) page, which writes it with the async Clipboard API. Returns
+// an error message, or null on success.
+async function copyToClipboard(tabId, blob) {
+  try {
+    const b64 = toBase64(await blob.arrayBuffer());
+    const result = await inPage(tabId, pageCopyImage, b64);
+    return result === true ? null : String(result);
+  } catch (err) {
+    return err?.message || String(err);
+  }
+}
+
+function toBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+}
+
 // Write into the chosen folder. If no folder is chosen yet, or Chrome needs
 // the user to grant access again, keep the screenshot and open the options
 // page, which saves it once the user picks or allows the folder.
@@ -302,6 +330,20 @@ function pageHideFloating() {
     if (n === s.scroller || n.contains(s.scroller)) continue;
     const p = getComputedStyle(n).position;
     if (p === "fixed" || p === "sticky") s.setStyle(n, "visibility", "hidden");
+  }
+}
+
+// Decode by hand rather than fetch(data:...), which page CSPs can block.
+async function pageCopyImage(b64) {
+  try {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const blob = new Blob([bytes], { type: "image/png" });
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+    return true;
+  } catch (err) {
+    return err?.message || String(err);
   }
 }
 
