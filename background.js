@@ -18,6 +18,8 @@ const MENU_ID = "capture-full-page-screenshot";
 const CAPTURE_INTERVAL_MS = 550; // captureVisibleTab allows ~2 calls/second
 const SETTLE_MS = 200; // time for lazy content / repaint after each scroll
 const MAX_STEPS = 300;
+const TARGET_SCALE = 2; // render at least 2 image pixels per CSS pixel
+const HIRES_SETTLE_MS = 600;
 const MAX_CANVAS_SIDE = 32000; // Chrome's canvas limits (px)
 const MAX_CANVAS_AREA = 250_000_000;
 
@@ -72,16 +74,23 @@ function setBadge(tabId, text, color, title) {
 
 async function captureFullPage(tab) {
   const tabId = tab.id;
-  const windowId = tab.windowId;
+  const capturer = await makeCapturer(tab);
+  const grab = capturer.grab;
 
-  const info = await inPage(tabId, pagePrepare);
-  if (!info) throw new Error("Could not run in this page");
+  let info;
+  try {
+    info = await inPage(tabId, pagePrepare);
+    if (!info) throw new Error("Could not run in this page");
+  } catch (err) {
+    await capturer.close();
+    throw err;
+  }
 
   try {
     const { vw, vh, rect, clientH, isRoot } = info;
 
     let pos = await inPage(tabId, pageScrollTo, 0, SETTLE_MS);
-    const first = await grab(tabId, windowId);
+    const first = await grab();
     const ratio = first.width / vw; // device pixels per CSS pixel, incl. zoom
 
     // For the whole-page case, crop off the page scrollbar on the right.
@@ -103,7 +112,7 @@ async function captureFullPage(tab) {
       if (pos.top <= t) break; // could not scroll any further
       t = pos.top;
 
-      const bmp = await grab(tabId, windowId);
+      const bmp = await grab();
       sheet.ensureHeight(vh + Math.max(t, pos.scrollHeight - clientH));
       // Viewport row y at scroll offset t lands at output row y + t.
       sheet.draw(bmp, ratio, rect.x, rect.y, rect.w, rect.h, rect.x, rect.y + t);
@@ -120,14 +129,74 @@ async function captureFullPage(tab) {
     return await sheet.toBlob(vh + t);
   } finally {
     await inPage(tabId, pageRestore).catch(() => {});
+    await capturer.close();
   }
+}
+
+// How screen slices are taken.
+//
+// On a screen below TARGET_SCALE (e.g. a 1x monitor), the visible tab only
+// has 1 pixel per CSS pixel, which looks soft. There we attach the DevTools
+// protocol and override the device scale factor, so Chrome renders the page
+// at 2x without changing its layout, and take each slice with
+// Page.captureScreenshot. Chrome shows its "started debugging this browser"
+// bar while attached. On a Retina screen, or if attaching fails (e.g. DevTools
+// is open on the tab), we use captureVisibleTab at the screen's resolution.
+async function makeCapturer(tab) {
+  const [{ result: dpr }] = await chrome.scripting.executeScript({
+    target: { tabId: tab.id },
+    func: () => window.devicePixelRatio,
+  });
+
+  if (dpr < TARGET_SCALE) {
+    const target = { tabId: tab.id };
+    try {
+      await chrome.debugger.attach(target, "1.3");
+      try {
+        await chrome.debugger.sendCommand(target, "Emulation.setDeviceMetricsOverride", {
+          width: 0, // 0 = keep the real viewport size
+          height: 0,
+          deviceScaleFactor: TARGET_SCALE,
+          mobile: false,
+        });
+      } catch (err) {
+        await chrome.debugger.detach(target).catch(() => {});
+        throw err;
+      }
+      // Let the debugging bar settle (it resizes the viewport) and hi-res
+      // images load before measuring the page.
+      await sleep(HIRES_SETTLE_MS);
+      return {
+        grab: async () => {
+          await ensureActive(tab.id, tab.windowId);
+          const { data } = await chrome.debugger.sendCommand(target, "Page.captureScreenshot", {
+            format: "png",
+            fromSurface: true,
+          });
+          return createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+        },
+        close: async () => {
+          await chrome.debugger.sendCommand(target, "Emulation.clearDeviceMetricsOverride").catch(() => {});
+          await chrome.debugger.detach(target).catch(() => {});
+        },
+      };
+    } catch (err) {
+      console.warn("High-resolution capture unavailable, using screen resolution:", err);
+    }
+  }
+
+  return { grab: () => grabVisible(tab.id, tab.windowId), close: async () => {} };
+}
+
+async function ensureActive(tabId, windowId) {
+  const [active] = await chrome.tabs.query({ active: true, windowId });
+  if (active?.id !== tabId) throw new Error("Tab was switched during capture");
 }
 
 let lastCapture = 0;
 
-async function grab(tabId, windowId) {
-  const [active] = await chrome.tabs.query({ active: true, windowId });
-  if (active?.id !== tabId) throw new Error("Tab was switched during capture");
+async function grabVisible(tabId, windowId) {
+  await ensureActive(tabId, windowId);
 
   for (let attempt = 0; ; attempt++) {
     const wait = lastCapture + CAPTURE_INTERVAL_MS - Date.now();
