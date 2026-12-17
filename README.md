@@ -71,6 +71,8 @@ The toolbar icon's badge shows what happened; hover over it for details:
 | `storage.js`    | IndexedDB helpers for the folder handle and waiting screenshots; writing files |
 | `options.html`, `options.js` | Settings page for choosing the folder and granting access |
 | `icons/` | Extension icons (PNG); sources and `render.sh` in `icons/src/` regenerate them with headless Chrome |
+| `store/` | Chrome Web Store listing text (`listing.md`), images, and `build.sh` to make the upload zip |
+| `PRIVACY.md` | Privacy policy (linked from the store listing) |
 
 ## Permissions
 

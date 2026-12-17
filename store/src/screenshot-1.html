@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;width:1280px;height:800px;overflow:hidden;background:linear-gradient(135deg,#eef2ff,#e0e7ff);font-family:-apple-system,system-ui,sans-serif;color:#1e1b4b}
+h1{position:absolute;left:32px;top:26px;margin:0;font-size:30px;letter-spacing:-.3px}
+h1 span{color:#4f46e5}
+.sub{position:absolute;left:32px;top:70px;font-size:16px;color:#4338ca}
+.win{position:absolute;left:32px;top:150px;width:682px;height:466px;border-radius:10px;overflow:hidden;box-shadow:0 12px 40px rgba(30,27,75,.25);background:#fff}
+.tb{height:32px;background:#e5e7eb;display:flex;align-items:center;gap:7px;padding:0 12px}
+.tb i{width:11px;height:11px;border-radius:50%;background:#cbd5e1;display:block}
+.tb .url{margin-left:14px;flex:1;height:18px;border-radius:9px;background:#fff}
+.frame{width:1100px;height:700px;border:0;transform:scale(.62);transform-origin:0 0}
+.menu{position:absolute;left:380px;top:300px;width:290px;background:#fff;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.28);padding:6px 0;font-size:14px;color:#1f2328}
+.menu div{padding:6px 16px;display:flex;align-items:center;gap:10px}
+.menu hr{border:0;border-top:1px solid #e5e7eb;margin:5px 0}
+.menu .hi{background:#4f46e5;color:#fff;font-weight:600}
+.menu img{width:16px;height:16px}
+.menu .sp{width:16px}
+.full{position:absolute;right:32px;top:110px;height:660px;border-radius:6px;box-shadow:0 12px 40px rgba(30,27,75,.25)}
+.cap{position:absolute;left:32px;top:640px;width:682px;font-size:15px;color:#3730a3;line-height:1.5}
+</style></head><body>
+<h1>The <span>whole page</span>, not just the screen</h1>
+<div class="sub">Right-click → Capture full page screenshot</div>
+<div class="win"><div class="tb"><i></i><i></i><i></i><div class="url"></div></div><iframe class="frame" src="demo.html"></iframe></div>
+<div class="menu"><div><span class="sp"></span>Back</div><div><span class="sp"></span>Reload</div><div><span class="sp"></span>Save as…</div><hr><div class="hi"><img src="../../icons/icon-16.png">Capture full page screenshot</div><hr><div><span class="sp"></span>Inspect</div></div>
+<img class="full" src="demo-full.png">
+<div class="cap">Works even when the content scrolls inside a panel. Sticky headers appear once, and the page is put back exactly as it was.</div>
+</body></html>
