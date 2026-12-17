@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Full Page Screenshot: viewfinder corners around a downward "scroll" arrow -->
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="#4f46e5"/>
+  <g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M26 46 V30 a4 4 0 0 1 4 -4 H46"/>
+    <path d="M82 26 H98 a4 4 0 0 1 4 4 V46"/>
+    <path d="M26 82 V98 a4 4 0 0 0 4 4 H46"/>
+    <path d="M102 82 V98 a4 4 0 0 1 -4 4 H82"/>
+    <path d="M64 40 V86"/>
+    <path d="M48 72 L64 88 L80 72"/>
+  </g>
+</svg>

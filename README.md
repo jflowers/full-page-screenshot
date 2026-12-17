@@ -70,6 +70,7 @@ The toolbar icon's badge shows what happened; hover over it for details:
 | `background.js` | Service worker: context menu, capture loop, stitching, saving, and the functions injected into the page |
 | `storage.js`    | IndexedDB helpers for the folder handle and waiting screenshots; writing files |
 | `options.html`, `options.js` | Settings page for choosing the folder and granting access |
+| `icons/` | Extension icons (PNG); sources and `render.sh` in `icons/src/` regenerate them with headless Chrome |
 
 ## Permissions
 

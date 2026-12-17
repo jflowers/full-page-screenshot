@@ -1,11 +1,21 @@
 {
   "manifest_version": 3,
   "name": "Full Page Screenshot (Context Menu)",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "Right-click any page to capture a full-page screenshot by scrolling and stitching, saved straight into a folder you choose and copied to the clipboard.",
   "permissions": ["contextMenus", "activeTab", "scripting", "clipboardWrite", "debugger"],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "action": {
-    "default_title": "Capture full page screenshot"
+    "default_title": "Capture full page screenshot",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
   },
   "options_ui": {
     "page": "options.html",
