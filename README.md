@@ -99,3 +99,7 @@ No host permissions; nothing leaves your machine.
   second, so long pages take a few seconds.
 - Very tall pages (beyond roughly 16,000 CSS px at 2×) are scaled down to
   stay within Chrome's canvas size limits.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
