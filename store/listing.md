@@ -14,7 +14,7 @@ assets left out).
 **Name** (from the manifest): Full Page Screenshot (Context Menu)
 
 **Summary** (from the manifest description, max 132 chars):
-Right-click any page to capture a full-page screenshot by scrolling and stitching, saved straight into a folder you choose and copied to the clipboard.
+Right-click any page to capture a full-page screenshot, saved to a folder you choose and copied to the clipboard.
 
 **Category:** Tools
 
